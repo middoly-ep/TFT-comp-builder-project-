@@ -10,6 +10,7 @@ struct champ{
     string role;
     string base_name;
     int size = 1;
+    vector<int> links;
 };
 
 struct trait{
@@ -82,27 +83,44 @@ void read_trais_data(int set, vector<trait>& trait_list){
     return;
 }
 
+void build_graph(vector<champ>& champ_list) {
+    int n = champ_list.size();
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            bool check = false;
+            
+            for (const auto& trait_i : champ_list[i].traits) {
+                for (const auto& trait_j : champ_list[j].traits) {
+                    if (trait_i == trait_j) {
+                        check = true;
+                        break;
+                    }
+                }
+                if (check) break;
+            }
+            
+            if (check) {
+                champ_list[i].links.push_back(j);
+                champ_list[j].links.push_back(i);
+            }
+        }
+    }
+}
+
 int main(){
-    //read champs data input
     vector<champ> champ_list;
     read_champs_data(17, champ_list);
-    for (auto curr_champ : champ_list){
-        cout << curr_champ.id << " - " << curr_champ.cost << " - "<< curr_champ.name << " - ";
-        for (auto s : curr_champ.traits){
-            cout << s << " - ";
-        }
-        cout << curr_champ.role << " - " << curr_champ.base_name << " - " << curr_champ.size << endl;
+    build_graph(champ_list);
+    vector<champ> carries;
+    vector<champ> tanks;
+    for (champ x : champ_list){
+        if (x.role == "Carry") carries.push_back(x);
+        else tanks.push_back(x);
     }
 
-
-    //read traits data input
     vector<trait> trait_list;
     read_trais_data(17, trait_list);
-    for (auto curr_trait : trait_list){
-        cout << curr_trait.name;
-        for (auto x : curr_trait.thresholds){
-            cout << " - " << x;
-        }
-        cout << endl;
-    }
+
+    vector<int> local_traits_score;
+    vector<int> global_traits_score;
 }
