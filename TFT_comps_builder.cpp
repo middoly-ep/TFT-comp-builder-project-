@@ -121,6 +121,14 @@ int main(){
     vector<trait> trait_list;
     read_trais_data(17, trait_list);
 
-    vector<int> local_traits_score;
-    vector<int> global_traits_score;
+    vector<int> local_traits_score = {0, 10, 30, 45, 120, 160, 200, 250, 300, 300, 300};
+    vector<int> global_traits_score = {0, 20, 40, 55, 120, 160, 200, 250, 300, 300, 300};
+    //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
+    vector<vector<int>> champs_score = {{0, 40, 25, 15, 0, -20},    //reroll 1-cost
+                                        {0, 20, 40, 25, 10, 0},     //reroll 2-cost 
+                                        {0, 5, 20, 35, 20, 5},      //reroll 3-cost
+                                        {0, 5, 10, 15, 32, 20},     //fast 8 4-cost
+                                        {0, 0, 0, 15, 30, 32}};     //exodia 9-5
+
+    a
 }
