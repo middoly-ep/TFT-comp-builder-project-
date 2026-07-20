@@ -129,16 +129,24 @@ void build_graph() {
 bitset<128> backtrack(bitset<128> &current_comp, int level){
 
 }
+bool is_valid_tank(int carry_cost, int tank_cost){
+    if (carry_cost == 1) return tank_cost == 1 || tank_cost == 2;
+    if (carry_cost == 2) return tank_cost >= 1 && tank_cost <= 3;
+    if (carry_cost == 3) return tank_cost == 2 || tank_cost == 3;
+    if (carry_cost == 4) return tank_cost == 3 || tank_cost == 4;
+    if (carry_cost == 5) return tank_cost == 4 || tank_cost == 5;
+    return false;
+}
 
 void build_comp(int comp_type){
-    int level = 5 + comp_type;
+    int level = 4 + comp_type;
     vector<int> carries;
     vector<int> tanks;
     for (champ& current_champ : champ_list){
         if (current_champ.role == "Carry" && current_champ.cost == comp_type){
             carries.push_back(current_champ.id);
         }
-        if (current_champ.role == "Tank" && abs(current_champ.cost - comp_type) <= 1){
+        if (current_champ.role == "Tank" && is_valid_tank(comp_type, current_champ.cost)){
             tanks.push_back(current_champ.id);
         }
     }
