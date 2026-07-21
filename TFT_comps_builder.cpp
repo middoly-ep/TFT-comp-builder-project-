@@ -32,14 +32,14 @@ struct trait{
 
 typedef gp_hash_table<bitset<128>, null_type, hash<bitset<128>>> fast_set;
 
-const vector<int> local_traits_score = {0, 10, 30, 45, 90, 130, 180, 250, 300, 300, 300};
-const vector<int> global_traits_score = {0, 20, 40, 55, 90, 130, 180, 250, 300, 300, 300};
+const vector<int> local_traits_score = {0, 10, 45, 60, 90, 130, 180, 250, 300, 300, 300};
+const vector<int> global_traits_score = {0, 20, 40, 65, 85, 130, 180, 250, 300, 300, 300};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
 const vector<vector<int>> champs_score = {  {}, // Token for type = 0
                                             {0, 40, 25, 15, 0, -20},    //reroll 1-cost, type = 1
                                             {0, 20, 40, 25, 10, 0},     //reroll 2-cost, type = 2
-                                            {0, 5, 20, 35, 20, 5},      //reroll 3-cost, type = 3
-                                            {0, 5, 10, 15, 32, 20},     //fast 8 4-cost, type = 4
+                                            {0, 5, 25, 35, 15, 0},      //reroll 3-cost, type = 3
+                                            {0, 5, 10, 15, 32, 15},     //fast 8 4-cost, type = 4
                                             {0, 0, 0, 15, 30, 32}};     //exodia 9-5, type = 5
 vector<champ> champ_list;
 vector<trait> trait_list;
