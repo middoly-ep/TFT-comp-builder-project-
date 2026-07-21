@@ -194,8 +194,10 @@ int calculate_score(const bitset<128>& comp, int comp_type){
         if (trait_activated[i] > 0){
             int num = trait_activated[i];
             auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
-            if (it == trait_list[i].thresholds.begin()) continue;
-
+            if (it == trait_list[i].thresholds.begin()){
+                score -= 15 * num;
+                continue;
+            }
             it--;
             score += local_traits_score[*it];
             score -= 15 * (num - *it);
@@ -306,12 +308,12 @@ void build_comp(int comp_type){
             in_pool.set(x);
             }
         }
-        for (int i = 0; i < number_of_champs; i++){
+        /*for (int i = 0; i < number_of_champs; i++){
             if (champ_list[i].traits.size() == 1 && !in_pool.test(i) && champ_list[i].name.find("_Token") == string::npos){
                 potential_pool.push_back(i);
                 in_pool.set(i);
             }
-        }
+        }*/
         backtrack(current_comp, comp_type, level, potential_pool, in_pool, 0, 0, visited, main_carry, main_tank);
     }
     }
@@ -354,8 +356,6 @@ void print_chosen_comps(){
         if (comp_type == EXODIA_5_COST) cout << "EXODIA 9-5";
         cout << "\n========================================\n";
 
-        reverse(top_comps[comp_type].begin(), top_comps[comp_type].end());
-
         for (const auto& x : top_comps[comp_type]){
             print_comp(x.comp, order++, x.score);
         }
@@ -371,6 +371,6 @@ int main(){
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(EXODIA_5_COST);
+    build_comp(REROLL_3_COST);
     print_chosen_comps();
 }
