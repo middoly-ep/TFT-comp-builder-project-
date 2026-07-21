@@ -1,5 +1,7 @@
 #include <bits/stdc++.h>
+#include <ext/pb_ds/assoc_container.hpp>
 
+using namespace __gnu_pbds;
 using namespace std;
 
 //Read input structs and algorithms
@@ -28,24 +30,7 @@ struct trait{
     string type;
 };
 
-struct bitset_hash {
-    size_t operator()(const bitset<128>& b) const {
-        // Tach bitset 128 bit thanh hai nua 64 bit bang vong lap don gian
-        bitset<64> lower_bits;
-        bitset<64> upper_bits;
-        
-        for (int i = 0; i < 64; i++) {
-            lower_bits.set(i, b[i]);
-        }
-        for (int i = 0; i < 64; i++) {
-            upper_bits.set(i, b[i + 64]);
-        }
-
-        // Chuyen thanh so nguyen 64-bit thong thuong roi dua vao ham bam chuan
-        return hash<unsigned long long>()(lower_bits.to_ullong()) 
-             ^ (hash<unsigned long long>()(upper_bits.to_ullong()) << 1);
-    }
-};
+typedef gp_hash_table<bitset<128>, null_type, hash<bitset<128>>> fast_set;
 
 const vector<int> local_traits_score = {0, 10, 30, 45, 90, 130, 180, 250, 300, 300, 300};
 const vector<int> global_traits_score = {0, 20, 40, 55, 90, 130, 180, 250, 300, 300, 300};
@@ -167,13 +152,33 @@ struct comp_result{
     bitset<128> comp;
     int score;    
 };
-struct comp_cmp{
-    bool operator()(const comp_result &a, const comp_result &b) const{
-        return a.score > b.score;
-    }
-};
-priority_queue<comp_result, vector<comp_result>, comp_cmp> top_comps[6];
+vector<comp_result> top_comps[6];
 int top;
+
+void try_push_comp(const bitset<128>& comp, int score, int comp_type, int level) {
+    auto& q = top_comps[comp_type];
+    
+    if (q.size() == top && score <= q.back().score) return;
+
+    int similarity_threshold = level - 2; 
+    for (auto it = q.begin(); it != q.end(); ++it) {
+        if ((it->comp & comp).count() >= similarity_threshold) {
+            if (score > it->score) {
+                q.erase(it);
+                break; 
+            } else {
+                return;
+            }
+        }
+    }
+
+    q.push_back({comp, score});
+    sort(q.begin(), q.end(), [](const comp_result& a, const comp_result& b) {
+        return a.score > b.score;
+    });
+
+    if (q.size() > top) q.pop_back();
+}
 
 int calculate_score(const bitset<128>& comp, int comp_type){
     int score = 0;
@@ -200,25 +205,28 @@ int calculate_score(const bitset<128>& comp, int comp_type){
 }
 //Chưa cập nhật hệ nào local hệ nào global
 
-void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>& potential_pool, bitset<128>& in_pool, int start_index, int diff, unordered_set<bitset<128>, bitset_hash>& visited, int main_carry, int main_tank){
+bool is_valid_tank(int carry_cost, int tank_cost){
+    if (carry_cost == 1) return tank_cost == 1 || tank_cost == 2;
+    if (carry_cost == 2) return tank_cost >= 1 && tank_cost <= 3;
+    if (carry_cost == 3) return tank_cost == 2 || tank_cost == 3;
+    if (carry_cost == 4) return tank_cost == 3 || tank_cost == 4;
+    if (carry_cost == 5) return tank_cost == 4 || tank_cost == 5;
+    return false;
+}
+
+void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>& potential_pool, bitset<128>& in_pool, int start_index, int diff, fast_set& visited, int main_carry, int main_tank){
     static int node_counter = 0;
     node_counter++;
     if (node_counter % 1000000 == 0) {
-        cout << "Da duyet qua " << node_counter << " to hop..." << '\n';
+        cout << "Da duyet qua " << node_counter << " to hop..." << endl;
     }
-    if (visited.count(current_comp) > 0) return;
-    if (current_comp.count() >= 3) visited.insert(current_comp);
+    if (visited.find(current_comp) != visited.end()) return;
+    if (current_comp.count() >= level - 3) visited.insert(current_comp);
     if (abs(diff) - (level - (int)current_comp.count()) > (level / 3)) return;
     if (current_comp.count() > level) return;
     if (current_comp.count() == level){
         int score = calculate_score(current_comp, comp_type);
-        if (top_comps[comp_type].size() < top){
-            top_comps[comp_type].push({current_comp, score});
-        }
-        else if (score > top_comps[comp_type].top().score){
-            top_comps[comp_type].pop();
-            top_comps[comp_type].push({current_comp, score});
-        }
+        try_push_comp(current_comp, score, comp_type, level);
         return;
     }
     //Stop condition & push the higher score comps to heap
@@ -229,9 +237,14 @@ void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>&
         // Chặn trùng Carry chính
         bool is_same_tier_carry = (champ_list[next_champ].role == "Carry" && champ_list[next_champ].cost == comp_type);
         if (is_same_tier_carry && next_champ < main_carry) continue;
-        // Chặn trùng Tank chính
-        bool is_same_tier_tank = (champ_list[next_champ].role == "Tank" && champ_list[next_champ].cost == champ_list[main_tank].cost);
-        if (is_same_tier_tank && next_champ < main_tank) continue;
+        // Chặn trùng Tank chính xác theo hàm is_valid_tank
+        bool is_tank = (champ_list[next_champ].role == "Tank" && is_valid_tank(comp_type, champ_list[next_champ].cost));
+        if (is_tank) {
+            // Nếu nhặt được Tank xịn hơn (đắt tiền hơn) main_tank -> Nhường cho hạt giống xịn hơn xử lý
+            if (champ_list[next_champ].cost > champ_list[main_tank].cost) continue;
+            // Nếu cùng mức giá nhưng ID nhỏ hơn -> Nhánh này đã được duyệt từ trước
+            if (champ_list[next_champ].cost == champ_list[main_tank].cost && next_champ < main_tank) continue;
+        }
         int added_to_pool = 0;
         //Add champs that share traits with this new champ to pool
         for (int x : champ_list[next_champ].links){
@@ -256,25 +269,16 @@ void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>&
     }
 }
 
-bool is_valid_tank(int carry_cost, int tank_cost){
-    if (carry_cost == 1) return tank_cost == 1 || tank_cost == 2;
-    if (carry_cost == 2) return tank_cost >= 1 && tank_cost <= 3;
-    if (carry_cost == 3) return tank_cost == 2 || tank_cost == 3;
-    if (carry_cost == 4) return tank_cost == 3 || tank_cost == 4;
-    if (carry_cost == 5) return tank_cost == 4 || tank_cost == 5;
-    return false;
-}
-
 void build_comp(int comp_type){
-    unordered_set<bitset<128>, bitset_hash> visited;
+    fast_set visited;
     int level = 4 + comp_type;
     vector<int> carries;
     vector<int> tanks;
     for (champ& current_champ : champ_list){
-        if (current_champ.role == "Carry" && current_champ.cost == comp_type){
+        if (current_champ.role == "Carry" && current_champ.cost == comp_type && current_champ.name.find("_Token") == string::npos){
             carries.push_back(current_champ.id);
         }
-        if (current_champ.role == "Tank" && is_valid_tank(comp_type, current_champ.cost)){
+        if (current_champ.role == "Tank" && is_valid_tank(comp_type, current_champ.cost) && current_champ.name.find("_Token") == string::npos){
             tanks.push_back(current_champ.id);
         }
     }
@@ -350,14 +354,9 @@ void print_chosen_comps(){
         if (comp_type == EXODIA_5_COST) cout << "EXODIA 9-5";
         cout << "\n========================================\n";
 
-        vector<comp_result> tmp_list;
-        while (!top_comps[comp_type].empty()){
-            tmp_list.push_back(top_comps[comp_type].top());
-            top_comps[comp_type].pop();
-        }
-        reverse(tmp_list.begin(), tmp_list.end());
+        reverse(top_comps[comp_type].begin(), top_comps[comp_type].end());
 
-        for (const auto& x : tmp_list){
+        for (const auto& x : top_comps[comp_type]){
             print_comp(x.comp, order++, x.score);
         }
     }
@@ -372,6 +371,6 @@ int main(){
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(LV8_4_COST);
+    build_comp(EXODIA_5_COST);
     print_chosen_comps();
 }
