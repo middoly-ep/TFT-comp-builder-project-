@@ -28,6 +28,25 @@ struct trait{
     string type;
 };
 
+struct bitset_hash {
+    size_t operator()(const bitset<128>& b) const {
+        // Tach bitset 128 bit thanh hai nua 64 bit bang vong lap don gian
+        bitset<64> lower_bits;
+        bitset<64> upper_bits;
+        
+        for (int i = 0; i < 64; i++) {
+            lower_bits.set(i, b[i]);
+        }
+        for (int i = 0; i < 64; i++) {
+            upper_bits.set(i, b[i + 64]);
+        }
+
+        // Chuyen thanh so nguyen 64-bit thong thuong roi dua vao ham bam chuan
+        return hash<unsigned long long>()(lower_bits.to_ullong()) 
+             ^ (hash<unsigned long long>()(upper_bits.to_ullong()) << 1);
+    }
+};
+
 const vector<int> local_traits_score = {0, 10, 30, 45, 90, 130, 180, 250, 300, 300, 300};
 const vector<int> global_traits_score = {0, 20, 40, 55, 90, 130, 180, 250, 300, 300, 300};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
@@ -56,7 +75,7 @@ vector<string> split_string(string s){
     return res;
 }
 
-void read_trais_data(int set){
+void read_traits_data(int set){
     string filename = "set" + to_string(set) + "_traits.txt";
     int current_id = 0;
 
@@ -174,14 +193,23 @@ int calculate_score(const bitset<128>& comp, int comp_type){
 
             it--;
             score += local_traits_score[*it];
+            score -= 15 * (num - *it);
         }
     }
     return score;
 }
 //Chưa cập nhật hệ nào local hệ nào global
 
-void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>& potential_pool, bitset<128>& in_pool, int start_index, int diff){
-    if (abs(diff) - (level - current_comp.count()) > (level / 3)) return;
+void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>& potential_pool, bitset<128>& in_pool, int start_index, int diff, unordered_set<bitset<128>, bitset_hash>& visited, int main_carry, int main_tank){
+    static int node_counter = 0;
+    node_counter++;
+    if (node_counter % 1000000 == 0) {
+        cout << "Da duyet qua " << node_counter << " to hop..." << '\n';
+    }
+    if (visited.count(current_comp) > 0) return;
+    if (current_comp.count() >= 3) visited.insert(current_comp);
+    if (abs(diff) - (level - (int)current_comp.count()) > (level / 3)) return;
+    if (current_comp.count() > level) return;
     if (current_comp.count() == level){
         int score = calculate_score(current_comp, comp_type);
         if (top_comps[comp_type].size() < top){
@@ -190,6 +218,40 @@ void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>&
         else if (score > top_comps[comp_type].top().score){
             top_comps[comp_type].pop();
             top_comps[comp_type].push({current_comp, score});
+        }
+        return;
+    }
+    //Stop condition & push the higher score comps to heap
+
+    int current_pool_size = potential_pool.size();
+    for (int i = start_index; i < current_pool_size; i++){
+        int next_champ = potential_pool[i];
+        // Chặn trùng Carry chính
+        bool is_same_tier_carry = (champ_list[next_champ].role == "Carry" && champ_list[next_champ].cost == comp_type);
+        if (is_same_tier_carry && next_champ < main_carry) continue;
+        // Chặn trùng Tank chính
+        bool is_same_tier_tank = (champ_list[next_champ].role == "Tank" && champ_list[next_champ].cost == champ_list[main_tank].cost);
+        if (is_same_tier_tank && next_champ < main_tank) continue;
+        int added_to_pool = 0;
+        //Add champs that share traits with this new champ to pool
+        for (int x : champ_list[next_champ].links){
+            if (!in_pool.test(x)){
+                potential_pool.push_back(x);
+                in_pool.set(x);
+                added_to_pool++;
+            }
+        }
+
+        current_comp.set(next_champ);
+        int new_diff = (champ_list[next_champ].role == "Tank") ? diff + 1 : diff - 1;
+        backtrack(current_comp, comp_type, level, potential_pool, in_pool, i + 1, new_diff, visited, main_carry, main_tank);
+
+        //Delete the champ added for new try
+        current_comp.reset(next_champ);
+        while (added_to_pool--){
+            int tmp = potential_pool.back();
+            potential_pool.pop_back();
+            in_pool.reset(tmp);
         }
     }
 }
@@ -204,6 +266,7 @@ bool is_valid_tank(int carry_cost, int tank_cost){
 }
 
 void build_comp(int comp_type){
+    unordered_set<bitset<128>, bitset_hash> visited;
     int level = 4 + comp_type;
     vector<int> carries;
     vector<int> tanks;
@@ -245,7 +308,7 @@ void build_comp(int comp_type){
                 in_pool.set(i);
             }
         }
-        backtrack(current_comp, comp_type, level, potential_pool, in_pool, 0, 0);
+        backtrack(current_comp, comp_type, level, potential_pool, in_pool, 0, 0, visited, main_carry, main_tank);
     }
     }
 }
@@ -301,11 +364,14 @@ void print_chosen_comps(){
 }
 
 int main(){
+    //input read
     top = 10;
-    read_trais_data(17);
+    read_traits_data(17);
     
     read_champs_data(17);
     number_of_champs = champ_list.size();
     build_graph();
 
+    build_comp(LV8_4_COST);
+    print_chosen_comps();
 }
