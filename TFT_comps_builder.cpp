@@ -25,16 +25,18 @@ struct champ{
 struct trait{
     string name;
     vector<int> thresholds;
+    string type;
 };
 
 const vector<int> local_traits_score = {0, 10, 30, 45, 90, 130, 180, 250, 300, 300, 300};
 const vector<int> global_traits_score = {0, 20, 40, 55, 90, 130, 180, 250, 300, 300, 300};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
-const vector<vector<int>> champs_score = {  {0, 40, 25, 15, 0, -20},    //reroll 1-cost, type = 0
-                                            {0, 20, 40, 25, 10, 0},     //reroll 2-cost, type = 1
-                                            {0, 5, 20, 35, 20, 5},      //reroll 3-cost, type = 2
-                                            {0, 5, 10, 15, 32, 20},     //fast 8 4-cost, type = 3
-                                            {0, 0, 0, 15, 30, 32}};     //exodia 9-5, type = 4
+const vector<vector<int>> champs_score = {  {}, // Token for type = 0
+                                            {0, 40, 25, 15, 0, -20},    //reroll 1-cost, type = 1
+                                            {0, 20, 40, 25, 10, 0},     //reroll 2-cost, type = 2
+                                            {0, 5, 20, 35, 20, 5},      //reroll 3-cost, type = 3
+                                            {0, 5, 10, 15, 32, 20},     //fast 8 4-cost, type = 4
+                                            {0, 0, 0, 15, 30, 32}};     //exodia 9-5, type = 5
 vector<champ> champ_list;
 vector<trait> trait_list;
 unordered_map<string, int> trait_ids;
@@ -132,6 +134,7 @@ void build_graph() {
             }
         }
     }
+
     for (int i = 0; i < number_of_champs; i++){
         if (champ_list[i].name.find("_Token") != string::npos){
             champ_list[i - 1].links.push_back(i);
@@ -151,13 +154,44 @@ struct comp_cmp{
     }
 };
 priority_queue<comp_result, vector<comp_result>, comp_cmp> top_comps[6];
+int top;
 
-int calculate_score(const bitset<128>& comp){
-    
+int calculate_score(const bitset<128>& comp, int comp_type){
+    int score = 0;
+    int trait_activated[100] = {0};
+    for (int i = 0; i < number_of_champs; i++){
+        if (comp.test(i)){
+            score += champs_score[comp_type][champ_list[i].cost];
+            for (int x : champ_list[i].traits) trait_activated[x]++;
+        }
+    }
+
+    for (int i = 0; i < trait_list.size(); i++){
+        if (trait_activated[i] > 0){
+            int num = trait_activated[i];
+            auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
+            if (it == trait_list[i].thresholds.begin()) continue;
+
+            it--;
+            score += local_traits_score[*it];
+        }
+    }
+    return score;
 }
+//Chưa cập nhật hệ nào local hệ nào global
 
-void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>& potential_pool, bitset<128>& in_pool, int start_index){
-
+void backtrack(bitset<128> &current_comp, int comp_type, int level, vector<int>& potential_pool, bitset<128>& in_pool, int start_index, int diff){
+    if (abs(diff) - (level - current_comp.count()) > (level / 3)) return;
+    if (current_comp.count() == level){
+        int score = calculate_score(current_comp, comp_type);
+        if (top_comps[comp_type].size() < top){
+            top_comps[comp_type].push({current_comp, score});
+        }
+        else if (score > top_comps[comp_type].top().score){
+            top_comps[comp_type].pop();
+            top_comps[comp_type].push({current_comp, score});
+        }
+    }
 }
 
 bool is_valid_tank(int carry_cost, int tank_cost){
@@ -211,16 +245,67 @@ void build_comp(int comp_type){
                 in_pool.set(i);
             }
         }
-        backtrack(current_comp, comp_type, level, potential_pool, in_pool, 0);
+        backtrack(current_comp, comp_type, level, potential_pool, in_pool, 0, 0);
     }
     }
 }
 
+void print_comp(const bitset<128>& comp, int order, int score){
+    int traits_activated[100] = {0};
+    cout << "-------- COMP NUMBER " << order << " ----------\n";
+    cout << "SCORE = " << score << endl;
+    for (int i = 0; i < number_of_champs; i++){
+        if (comp.test(i)){
+            cout << champ_list[i].name << "   ";
+            for (int x : champ_list[i].traits) traits_activated[x]++;
+        }
+    }
+    cout << endl;
+    for (int i = 0; i < trait_list.size(); i++){
+        int num = traits_activated[i];
+        auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
+        if (it == trait_list[i].thresholds.begin()){
+            continue;
+        }
+        it--;
+        cout << trait_list[i].name << " - " << *it << endl;
+    }
+}
+
+void print_chosen_comps(){
+    int order = 1;
+    
+    for (int comp_type = REROLL_1_COST; comp_type <= EXODIA_5_COST; comp_type++){
+        if (top_comps[comp_type].empty()) continue;
+        
+        cout << "\n========================================\n";
+        cout << "    KET QUA CHO COMP TYPE ";
+        if (comp_type == REROLL_1_COST) cout << "REROLL 1 COST";
+        if (comp_type == REROLL_2_COST) cout << "REROLL 2 COST";
+        if (comp_type == REROLL_3_COST) cout << "REROLL 3 COST";
+        if (comp_type == LV8_4_COST) cout << "LEVEL 8 4-COST CARRY";
+        if (comp_type == EXODIA_5_COST) cout << "EXODIA 9-5";
+        cout << "\n========================================\n";
+
+        vector<comp_result> tmp_list;
+        while (!top_comps[comp_type].empty()){
+            tmp_list.push_back(top_comps[comp_type].top());
+            top_comps[comp_type].pop();
+        }
+        reverse(tmp_list.begin(), tmp_list.end());
+
+        for (const auto& x : tmp_list){
+            print_comp(x.comp, order++, x.score);
+        }
+    }
+}
+
 int main(){
+    top = 10;
     read_trais_data(17);
     
     read_champs_data(17);
     number_of_champs = champ_list.size();
     build_graph();
-    
+
 }
