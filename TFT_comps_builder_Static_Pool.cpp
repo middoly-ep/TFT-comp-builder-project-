@@ -28,15 +28,15 @@ struct trait{
     string type;
 };
 
-const vector<int> local_traits_score = {0, 10, 45, 60, 90, 130, 180, 250, 300, 300, 300};
-const vector<int> global_traits_score = {0, 20, 40, 65, 85, 130, 180, 250, 300, 300, 300};
+const vector<int> local_traits_score = {0, 10, 25, 45, 70, 100, 130, 165, 200, 200, 200};
+const vector<int> global_traits_score = {0, 20, 35, 55, 80, 100, 130, 165, 200, 200, 200};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
 const vector<vector<int>> champs_score = {  {}, // Token for type = 0
-                                            {0, 40, 25, 15, 0, -20},    //reroll 1-cost, type = 1
-                                            {0, 20, 40, 25, 10, 0},     //reroll 2-cost, type = 2
-                                            {0, 5, 25, 35, 15, 0},      //reroll 3-cost, type = 3
-                                            {0, 5, 10, 15, 32, 15},     //fast 8 4-cost, type = 4
-                                            {0, 0, 0, 15, 30, 32}};     //exodia 9-5, type = 5
+                                            {0, 25, 10, 0, -5, -15},    //reroll 1-cost, type = 1
+                                            {0, 10, 25, 10, 0, -5},     //reroll 2-cost, type = 2
+                                            {0, 0, 17, 25, 5, -5},      //reroll 3-cost, type = 3
+                                            {0, 0, 7, 22, 32, 7},     //fast 8 4-cost, type = 4
+                                            {0, -5, 0, 12, 25, 35}};     //exodia 9-5, type = 5
 vector<champ> champ_list;
 vector<trait> trait_list;
 unordered_map<string, int> trait_ids;
@@ -74,7 +74,8 @@ void read_traits_data(int set){
         trait tmp;
         tmp.name = data[0];
         trait_ids[tmp.name] = current_id++;
-        for (int i = 1; i < data.size(); i++){
+        tmp.type = data[1];
+        for (int i = 2; i < data.size(); i++){
             tmp.thresholds.push_back(stoi(data[i]));
         }
         trait_list.push_back(tmp);
@@ -176,7 +177,7 @@ void try_push_comp(const bitset<128>& comp, int score, int comp_type, int level)
     if (q.size() > top) q.pop_back();
 }
 
-int calculate_score(const bitset<128>& comp, int comp_type){
+int calculate_score(const bitset<128>& comp, int comp_type, int diff){
     int score = 0;
     int trait_activated[100] = {0};
     for (int i = 0; i < number_of_champs; i++){
@@ -191,12 +192,18 @@ int calculate_score(const bitset<128>& comp, int comp_type){
             int num = trait_activated[i];
             auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
             if (it == trait_list[i].thresholds.begin()){
-                score -= 15 * num;
+                score -= 7 * num;
                 continue;
             }
             it--;
-            score += local_traits_score[*it];
+            if (trait_list[i].type == "Local"){
+                score += local_traits_score[*it];
+            }
+            else{
+                score += global_traits_score[*it];
+            }
             score -= 15 * (num - *it);
+            score -= 15 * abs(diff);
         }
     }
     return score;
@@ -225,7 +232,7 @@ void backtrack(bitset<128> &current_comp, int comp_type, int level, const vector
     
     // Du form thi tinh diem
     if (current_comp.count() == level){
-        int score = calculate_score(current_comp, comp_type);
+        int score = calculate_score(current_comp, comp_type, diff);
         try_push_comp(current_comp, score, comp_type, level);
         return;
     }
@@ -366,14 +373,14 @@ void print_chosen_comps(){
 
 int main(){
     //input read
-    top = 10;
+    top = 15;
     read_traits_data(17);
     
     read_champs_data(17);
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(REROLL_3_COST);
+    build_comp(LV8_4_COST);
     print_chosen_comps();
     system("pause");
     

@@ -32,15 +32,17 @@ struct trait{
 
 typedef gp_hash_table<bitset<128>, null_type, hash<bitset<128>>> fast_set;
 
-const vector<int> local_traits_score = {0, 10, 45, 60, 90, 130, 180, 250, 300, 300, 300};
-const vector<int> global_traits_score = {0, 20, 40, 65, 85, 130, 180, 250, 300, 300, 300};
-//score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
-const vector<vector<int>> champs_score = {  {}, // Token for type = 0
-                                            {0, 40, 25, 15, 0, -20},    //reroll 1-cost, type = 1
-                                            {0, 20, 40, 25, 10, 0},     //reroll 2-cost, type = 2
-                                            {0, 5, 25, 35, 15, 0},      //reroll 3-cost, type = 3
-                                            {0, 5, 10, 15, 32, 15},     //fast 8 4-cost, type = 4
-                                            {0, 0, 0, 15, 30, 32}};     //exodia 9-5, type = 5
+const vector<int> local_traits_score =  {0, 10, 30, 55, 80, 120, 170, 230, 300, 300, 300};
+const vector<int> global_traits_score = {0, 15, 45, 75, 90, 130, 180, 240, 300, 300, 300};
+// Score for champs cost: {Token, 1-cost, 2-cost, 3-cost, 4-cost, 5-cost}
+const vector<vector<int>> champs_score = {  
+    {}, // Token for type = 0
+    {0,  15,  10,   0,  -5, -20},   // Comp 1: 1-2 tien core. 3-4 kẹp tạm nhưng ít điểm. Cấm 5.
+    {0,  10,  15,   5,  -5, -15},   // Comp 2: 2 tien core. 1 tien nhiều. 3 tien ok. 4-5 bị phạt.
+    {0,   0,  10,  15,   5, -10},   // Comp 3: 3 tien core. 2 tien nhiều. 1 & 4 tien kẹp ít. 5 ko nên.
+    {0, -10,   2,  10,  15,   8},   // Comp 4: 3-4 tien core. Bổ sung 5 tien (8đ) ưu tiên hơn 2 tien (2đ).
+    {0, -15, -10,   5,  10,  15}    // Comp 5: 4-5 tien core. 3 tien bổ sung. 1-2 tien bị phạt nặng.
+};
 vector<champ> champ_list;
 vector<trait> trait_list;
 unordered_map<string, int> trait_ids;
