@@ -373,4 +373,5 @@ int main(){
 
     build_comp(REROLL_3_COST);
     print_chosen_comps();
+    system("pause");
 }
