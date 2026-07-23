@@ -36,10 +36,10 @@
 3 - Miss Fortune_Challenger - Gun Goddess - Challenger - Null - Carry
 3 - Miss Fortune_Conduit - Gun Goddess - Conduit - Null - Carry
 3 - Ornn - Space Groove - Bastion - Null - Tank
-3 - Rhaast - Redeemer - Null - Null - Carry
+3 - Rhaast - Redeemer - Null - Null - Tank
 3 - Samira - Space Groove - Sniper - Null - Carry
-3 - Urgot - Mecha - Brawler - Marauder - Tank
-3 - Urgot_Token - Mecha - Null - Null - Tank
+3 - Urgot - Mecha - Brawler - Marauder - Carry
+3 - Urgot_Token - Mecha - Null - Null - Carry
 3 - Viktor - Psionic - Conduit - Null - Carry
 4 - Aurelion Sol - Mecha - Conduit - Null - Carry
 4 - Aurelion Sol_Token - Mecha - Null - Null - Carry
@@ -48,7 +48,7 @@
 4 - Kindred - N.O.V.A. - Challenger - Null - Carry
 4 - LeBlanc - Arbiter - Shepherd - Null - Carry
 4 - Master Yi - Psionic - Marauder - Null - Carry
-4 - Morgana - Dark Lady - Null - Null - Carry
+4 - Morgana - Dark Lady - Null - Null - Tank
 4 - Nami - Space Groove - Replicator - Null - Carry
 4 - Nunu - Stargazer - Vanguard - Null - Tank
 4 - Rammus - Meeple - Bastion - Null - Tank
@@ -58,7 +58,7 @@
 4 - The Mighty Mech_Token - Mecha - Null - Null - Tank
 4 - Xayah - Stargazer - Sniper - Null - Carry
 5 - Bard - Meeple - Conduit - Null - Carry
-5 - Blitzcrank - Party Animal - Space Groove - Vanguard - Tank
+5 - Blitzcrank - Party Animal - Space Groove - Vanguard - Carry
 5 - Fiora - Divine Duelist - Anima - Marauder - Carry
 5 - Graves - Factory New - Null - Null - Carry
 5 - Jhin - Dark Star - Eradicator - Sniper - Carry
