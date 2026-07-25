@@ -1,68 +1,68 @@
 1 - Aatrox - N.O.V.A. - Bastion - Null - Tank
-1 - Briar - Anima - Primordian - Rogue - Carry
-1 - Caitlyn - N.O.V.A. - Fateweaver - Null - Carry
+1 - Briar - Anima - Primordian - Rogue - Carry_AD
+1 - Caitlyn - N.O.V.A. - Fateweaver - Null - Carry_AD
 1 - Cho'Gath - Dark Star - Brawler - Null - Tank
-1 - Ezreal - Timebreaker - Sniper - Null - Carry
+1 - Ezreal - Timebreaker - Sniper - Null - Carry_AD
 1 - Leona - Arbiter - Vanguard - Null - Tank
-1 - Lissandra - Dark Star - Shepherd - Replicator - Carry
+1 - Lissandra - Dark Star - Shepherd - Replicator - Carry_AP
 1 - Nasus - Space Groove - Vanguard - Null - Tank
 1 - Poppy - Meeple - Bastion - Null - Tank
 1 - Rek'Sai - Primordian - Brawler - Null - Tank
-1 - Talon - Stargazer - Rogue - Null - Carry
-1 - Teemo - Space Groove - Shepherd - Null - Carry
-1 - Twisted Fate - Stargazer - Fateweaver - Null - Carry
-1 - Veigar - Meeple - Replicator - Null - Carry
-2 - Akali - N.O.V.A. - Marauder - Null - Carry
-2 - Bel'Veth - Primordian - Challenger - Marauder - Carry
-2 - Gnar - Meeple - Sniper - Null - Carry
+1 - Talon - Stargazer - Rogue - Null - Carry_AD
+1 - Teemo - Space Groove - Shepherd - Null - Carry_AP
+1 - Twisted Fate - Stargazer - Fateweaver - Null - Carry_AP
+1 - Veigar - Meeple - Replicator - Null - Carry_AP
+2 - Akali - N.O.V.A. - Marauder - Null - Carry_AD
+2 - Bel'Veth - Primordian - Challenger - Marauder - Carry_AD
+2 - Gnar - Meeple - Sniper - Null - Carry_AD
 2 - Gragas - Psionic - Brawler - Null - Tank
-2 - Gwen - Space Groove - Rogue - Null - Carry
+2 - Gwen - Space Groove - Rogue - Null - Carry_AP
 2 - Jax - Stargazer - Bastion - Null - Tank
-2 - Jinx - Anima - Challenger - Null - Carry
-2 - Meepsie - Meeple - Shepherd - Voyager - Carry
-2 - Milio - Timebreaker - Fateweaver - Null - Carry
+2 - Jinx - Anima - Challenger - Null - Carry_AD
+2 - Meepsie - Meeple - Shepherd - Voyager - Tank
+2 - Milio - Timebreaker - Fateweaver - Null - Carry_AP
 2 - Mordekaiser - Dark Star - Conduit - Vanguard - Tank
 2 - Pantheon - Timebreaker - Brawler - Replicator - Tank
-2 - Pyke - Psionic - Voyager - Null - Carry
-2 - Zoe - Arbiter - Conduit - Null - Carry
-3 - Aurora - Anima - Voyager - Null - Carry
-3 - Diana - Arbiter - Challenger - Null - Carry
-3 - Fizz - Meeple - Rogue - Null - Carry
+2 - Pyke - Psionic - Voyager - Null - Carry_AD
+2 - Zoe - Arbiter - Conduit - Null - Carry_AP
+3 - Aurora - Anima - Voyager - Null - Carry_AP
+3 - Diana - Arbiter - Challenger - Null - Carry_AP
+3 - Fizz - Meeple - Rogue - Null - Carry_AP
 3 - Illaoi - Anima - Vanguard - Shepherd - Tank
-3 - Kai'Sa - Dark Star - Rogue - Null - Carry
-3 - Lulu - Stargazer - Replicator - Null - Carry
+3 - Kai'Sa - Dark Star - Rogue - Null - Carry_AD
+3 - Lulu - Stargazer - Replicator - Null - Carry_AP
 3 - Maokai - N.O.V.A. - Brawler - Null - Tank
-3 - Miss Fortune_Replicator - Gun Goddess - Replicator - Null - Carry
-3 - Miss Fortune_Challenger - Gun Goddess - Challenger - Null - Carry
-3 - Miss Fortune_Conduit - Gun Goddess - Conduit - Null - Carry
+3 - Miss Fortune_Replicator - Gun Goddess - Replicator - Null - Carry_AD
+3 - Miss Fortune_Challenger - Gun Goddess - Challenger - Null - Carry_AD
+3 - Miss Fortune_Conduit - Gun Goddess - Conduit - Null - Carry_AD
 3 - Ornn - Space Groove - Bastion - Null - Tank
 3 - Rhaast - Redeemer - Null - Null - Tank
-3 - Samira - Space Groove - Sniper - Null - Carry
-3 - Urgot - Mecha - Brawler - Marauder - Carry
-3 - Urgot_Token - Mecha - Null - Null - Carry
-3 - Viktor - Psionic - Conduit - Null - Carry
-4 - Aurelion Sol - Mecha - Conduit - Null - Carry
-4 - Aurelion Sol_Token - Mecha - Null - Null - Carry
-4 - Corki - Meeple - Fateweaver - Null - Carry
-4 - Karma - Dark Star - Voyager - Null - Carry
-4 - Kindred - N.O.V.A. - Challenger - Null - Carry
-4 - LeBlanc - Arbiter - Shepherd - Null - Carry
-4 - Master Yi - Psionic - Marauder - Null - Carry
+3 - Samira - Space Groove - Sniper - Null - Carry_AD
+3 - Urgot - Mecha - Brawler - Marauder - Carry_AD
+3 - Urgot_Token - Mecha - Null - Null - Carry_AD
+3 - Viktor - Psionic - Conduit - Null - Carry_AP
+4 - Aurelion Sol - Mecha - Conduit - Null - Carry_AP
+4 - Aurelion Sol_Token - Mecha - Null - Null - Carry_AP
+4 - Corki - Meeple - Fateweaver - Null - Carry_AD
+4 - Karma - Dark Star - Voyager - Null - Carry_AP
+4 - Kindred - N.O.V.A. - Challenger - Null - Carry_AD
+4 - LeBlanc - Arbiter - Shepherd - Null - Carry_AP
+4 - Master Yi - Psionic - Marauder - Null - Carry_AD
 4 - Morgana - Dark Lady - Null - Null - Tank
-4 - Nami - Space Groove - Replicator - Null - Carry
+4 - Nami - Space Groove - Replicator - Null - Carry_AP
 4 - Nunu - Stargazer - Vanguard - Null - Tank
 4 - Rammus - Meeple - Bastion - Null - Tank
 4 - Riven - Timebreaker - Rogue - Null - Carry
 4 - Tahm Kench - Oracle - Brawler - Null - Tank
 4 - The Mighty Mech - Mecha - Voyager - Null - Tank
 4 - The Mighty Mech_Token - Mecha - Null - Null - Tank
-4 - Xayah - Stargazer - Sniper - Null - Carry
-5 - Bard - Meeple - Conduit - Null - Carry
-5 - Blitzcrank - Party Animal - Space Groove - Vanguard - Carry
-5 - Fiora - Divine Duelist - Anima - Marauder - Carry
-5 - Graves - Factory New - Null - Null - Carry
-5 - Jhin - Dark Star - Eradicator - Sniper - Carry
+4 - Xayah - Stargazer - Sniper - Null - Carry_AD
+5 - Bard - Meeple - Conduit - Null - Carry_AP
+5 - Blitzcrank - Party Animal - Space Groove - Vanguard - Carry_AP
+5 - Fiora - Divine Duelist - Anima - Marauder - Carry_AD
+5 - Graves - Factory New - Null - Null - Carry_AD
+5 - Jhin - Dark Star - Eradicator - Sniper - Carry_AD
 5 - Shen - Bulwark - Bastion - Timebreaker - Tank
-5 - Sona - Commander - Psionic - Shepherd - Carry
-5 - Vex - Doomer - Stargazer - Null - Carry
-5 - Zed - Galaxy Hunter - Null - Null - Carry
+5 - Sona - Commander - Psionic - Shepherd - Carry_AP
+5 - Vex - Doomer - Stargazer - Null - Carry_AP
+5 - Zed - Galaxy Hunter - Null - Null - Carry_AD

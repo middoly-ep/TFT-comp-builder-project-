@@ -28,15 +28,23 @@ struct trait{
     string type;
 };
 
+//SCORE RULES
 const vector<int> local_traits_score = {0, 10, 25, 45, 70, 100, 130, 165, 200, 200, 200};
-const vector<int> global_traits_score = {0, 20, 35, 55, 80, 100, 130, 165, 200, 200, 200};
+const vector<int> global_traits_score = {0, 20, 35, 50, 80, 100, 130, 165, 200, 200, 200};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
 const vector<vector<int>> champs_score = {  {}, // Token for type = 0
-                                            {0, 25, 10, 0, -5, -15},    //reroll 1-cost, type = 1
-                                            {0, 10, 25, 10, 0, -5},     //reroll 2-cost, type = 2
+                                            {0, 25, 15, 0, -8, -15},    //reroll 1-cost, type = 1
+                                            {0, 17, 25, 10, -4, -15},     //reroll 2-cost, type = 2
                                             {0, 0, 17, 25, 5, -5},      //reroll 3-cost, type = 3
                                             {0, 0, 7, 22, 32, 7},     //fast 8 4-cost, type = 4
                                             {0, -5, 0, 12, 25, 35}};     //exodia 9-5, type = 5
+// Config he so phat theo tung loai form bai: {Token, 1-cost, 2-cost, 3-cost, 4-cost, 5-cost}
+const vector<int> max_orphan_allowed =    {0, 2, 2,  1,  2,  2}; 
+const vector<int> orphan_penalty_weight = {0, 3, 3, 10,  6,  6};
+const vector<int> diff_penalty_weight =   {0, 3, 4, 13, 15, 10};
+const vector<int> excess_trait_penalty =  {0, 15, 15, 15, 15, 15}; 
+const vector<int> mix_damage_penalty =    {0, 15, 15, 15, 15, 10}; 
+
 vector<champ> champ_list;
 vector<trait> trait_list;
 unordered_map<string, int> trait_ids;
@@ -180,19 +188,31 @@ void try_push_comp(const bitset<128>& comp, int score, int comp_type, int level)
 int calculate_score(const bitset<128>& comp, int comp_type, int diff){
     int score = 0;
     int trait_activated[100] = {0};
+    
+    // Khai bao bien track carry
+    int nums_carry_AD = 0;
+    int nums_carry_AP = 0;
+
     for (int i = 0; i < number_of_champs; i++){
         if (comp.test(i)){
             score += champs_score[comp_type][champ_list[i].cost];
             for (int x : champ_list[i].traits) trait_activated[x]++;
+            
+            // Dem so luong AD/AP. Role "Carry" (nhu Riven) se bi bo qua
+            if (champ_list[i].role == "Carry_AD") nums_carry_AD++;
+            else if (champ_list[i].role == "Carry_AP") nums_carry_AP++;
         }
     }
 
+    int total_orphans = 0;
     for (int i = 0; i < trait_list.size(); i++){
         if (trait_activated[i] > 0){
             int num = trait_activated[i];
             auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
+            
+            // Xu ly he mo coi: Cong tong SO LUONG TUONG bi ket lai
             if (it == trait_list[i].thresholds.begin()){
-                score -= 7 * num;
+                total_orphans += num; 
                 continue;
             }
             it--;
@@ -202,13 +222,25 @@ int calculate_score(const bitset<128>& comp, int comp_type, int diff){
             else{
                 score += global_traits_score[*it];
             }
-            score -= 15 * (num - *it);
-            score -= 15 * abs(diff);
+            // Phat thua tuong trong 1 he da kich hoat
+            score -= excess_trait_penalty[comp_type] * (num - *it); 
         }
     }
+    
+    // Ap dung an phat tuong mo coi neu vuot qua han muc cho phep
+    if (total_orphans > max_orphan_allowed[comp_type]) {
+        score -= orphan_penalty_weight[comp_type] * (total_orphans - max_orphan_allowed[comp_type]);
+    }
+
+    // Ap dung an phat lech form Tank - Carry
+    score -= diff_penalty_weight[comp_type] * abs(diff);
+    
+    // An phat mix sat thuong AD/AP
+    int minority_carry = min(nums_carry_AD, nums_carry_AP);
+    score -= mix_damage_penalty[comp_type] * minority_carry; 
+
     return score;
 }
-//Chưa cập nhật hệ nào local hệ nào global
 
 bool is_valid_tank(int carry_cost, int tank_cost){
     if (carry_cost == 1) return tank_cost == 1 || tank_cost == 2;
@@ -240,8 +272,8 @@ void backtrack(bitset<128> &current_comp, int comp_type, int level, const vector
     int current_pool_size = potential_pool.size();
     for (int i = start_index; i < current_pool_size; i++){
         int next_champ = potential_pool[i];
-        
-        bool is_same_tier_carry = (champ_list[next_champ].role == "Carry" && champ_list[next_champ].cost == comp_type);
+        //Skip same cost carry with smaller ID, they have been counted before
+        bool is_same_tier_carry = ((champ_list[next_champ].role == "Carry" || champ_list[next_champ].role == "Carry_AD" || champ_list[next_champ].role == "Carry_AP") && champ_list[next_champ].cost == comp_type);
         if (is_same_tier_carry && next_champ < main_carry) continue;
         
         bool is_tank = (champ_list[next_champ].role == "Tank" && is_valid_tank(comp_type, champ_list[next_champ].cost));
@@ -264,7 +296,7 @@ void build_comp(int comp_type){
     vector<int> carries;
     vector<int> tanks;
     for (champ& current_champ : champ_list){
-        if (current_champ.role == "Carry" && current_champ.cost == comp_type && current_champ.name.find("_Token") == string::npos){
+        if ((current_champ.role == "Carry" || current_champ.role == "Carry_AD" || current_champ.role == "Carry_AP") && current_champ.cost == comp_type && current_champ.name.find("_Token") == string::npos){
             carries.push_back(current_champ.id);
         }
         if (current_champ.role == "Tank" && is_valid_tank(comp_type, current_champ.cost) && current_champ.name.find("_Token") == string::npos){
@@ -286,12 +318,14 @@ void build_comp(int comp_type){
             // Giai doan 1: Loang 1 buoc tu Carry va Tank
             for (int x : champ_list[main_carry].links){
                 if (!in_pool.test(x) && champ_list[x].name.find("_Token") == string::npos){
+                    if (champ_list[x].cost >= comp_type + 3) continue;
                     potential_pool.push_back(x);
                     in_pool.set(x);
                 }
             }
             for (int x : champ_list[main_tank].links){
                 if (!in_pool.test(x) && champ_list[x].name.find("_Token") == string::npos){
+                    if (champ_list[x].cost >= comp_type + 3) continue;
                     potential_pool.push_back(x);
                     in_pool.set(x);
                 }
@@ -310,6 +344,9 @@ void build_comp(int comp_type){
             // Giai doan 3: Vot cac tuong co >= 2 he toc chung hoac la tuong doc nhat
             for (int i = 0; i < number_of_champs; i++){
                 if (!in_pool.test(i) && champ_list[i].name.find("_Token") == string::npos){
+
+                    if (champ_list[i].cost >= comp_type + 3) continue;
+
                     int shared_traits = 0;
                     for (int trait_id : champ_list[i].traits){
                         if (active_traits[trait_id]) shared_traits++;
@@ -373,7 +410,7 @@ void print_chosen_comps(){
 
 int main(){
     //input read
-    top = 15;
+    top = 30;
     read_traits_data(17);
     
     read_champs_data(17);
