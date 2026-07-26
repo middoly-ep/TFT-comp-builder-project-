@@ -417,8 +417,7 @@ int main(){
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(LV8_4_COST);
+    build_comp(EXODIA_5_COST);
     print_chosen_comps();
-    system("pause");
     
 }
