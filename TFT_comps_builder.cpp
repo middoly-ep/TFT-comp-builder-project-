@@ -417,7 +417,11 @@ int main(){
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(EXODIA_5_COST);
+    for (int i = REROLL_1_COST; i <= EXODIA_5_COST; ++i) {
+        build_comp(i);
+    }
     print_chosen_comps();
+
+    system("pause");
     
 }
