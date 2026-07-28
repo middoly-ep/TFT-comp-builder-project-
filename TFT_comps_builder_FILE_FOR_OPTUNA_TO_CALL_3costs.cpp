@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <cstdlib>
 
 using namespace std;
 
@@ -28,22 +29,22 @@ struct trait{
     string type;
 };
 
-//SCORE RULES
-const vector<int> local_traits_score = {0, 10, 25, 45, 70, 100, 130, 165, 200, 200, 200};
-const vector<int> global_traits_score = {0, 20, 35, 50, 80, 100, 130, 165, 200, 200, 200};
+//SCORE RULES - Da bo 'const' de Optuna co the ghi de thong so
+vector<int> local_traits_score = {0, 10, 25, 45, 70, 100, 130, 165, 200, 200, 200};
+vector<int> global_traits_score = {0, 20, 35, 50, 80, 100, 130, 165, 200, 200, 200};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
-const vector<vector<int>> champs_score = {  {}, // Token for type = 0
+vector<vector<int>> champs_score = {  {}, // Token for type = 0
                                             {0, 25, 15, 0, -8, -15},    //reroll 1-cost, type = 1
                                             {0, 17, 25, 10, -4, -15},     //reroll 2-cost, type = 2
                                             {0, 0, 17, 25, 5, -5},      //reroll 3-cost, type = 3
                                             {0, 0, 7, 22, 32, 7},     //fast 8 4-cost, type = 4
                                             {0, -5, 0, 12, 25, 35}};     //exodia 9-5, type = 5
 // Config he so phat theo tung loai form bai: {Token, 1-cost, 2-cost, 3-cost, 4-cost, 5-cost}
-const vector<int> max_orphan_allowed =    {0, 2, 2,  1,  2,  2}; 
-const vector<int> orphan_penalty_weight = {0, 3, 3, 10,  6,  6};
-const vector<int> diff_penalty_weight =   {0, 3, 4, 13, 15, 10};
-const vector<int> excess_trait_penalty =  {0, 15, 15, 15, 15, 15}; 
-const vector<int> mix_damage_penalty =    {0, 15, 15, 15, 15, 10}; 
+vector<int> max_orphan_allowed =    {0, 2, 2,  1,  2,  2}; 
+vector<int> orphan_penalty_weight = {0, 3, 3, 10,  6,  6};
+vector<int> diff_penalty_weight =   {0, 3, 4, 13, 15, 10};
+vector<int> excess_trait_penalty =  {0, 15, 15, 15, 15, 15}; 
+vector<int> mix_damage_penalty =    {0, 15, 15, 15, 15, 10}; 
 
 vector<champ> champ_list;
 vector<trait> trait_list;
@@ -254,9 +255,11 @@ bool is_valid_tank(int carry_cost, int tank_cost){
 void backtrack(bitset<128> &current_comp, int comp_type, int level, const vector<int>& potential_pool, int start_index, int diff, int main_carry, int main_tank){
     static long long node_counter = 0; // Chuyen sang long long de chong tran so neu vuot 2 ty
     node_counter++;
-    if (node_counter % 1000000 == 0) {
-        cout << "Da duyet qua " << node_counter << " to hop..." << endl;
-    }
+    
+    // Da comment lai de Python khong bi ngap trong log
+    // if (node_counter % 1000000 == 0) {
+    //     cout << "Da duyet qua " << node_counter << " to hop..." << endl;
+    // }
 
     // Chan lech diff cong thu qua nang
     if (abs(diff) - (level - (int)current_comp.count()) > (level / 3)) return;
@@ -365,50 +368,63 @@ void build_comp(int comp_type){
     }
 }
 
-void print_comp(const bitset<128>& comp, int order, int score){
-    int traits_activated[100] = {0};
-    cout << "-------- COMP NUMBER " << order << " ----------\n";
-    cout << "SCORE = " << score << endl;
+// Ham in da duoc toi uu de Python doc data cuc nhanh
+void print_comp(const bitset<128>& comp, int score){
+    cout << score << "|";
+    bool first = true;
     for (int i = 0; i < number_of_champs; i++){
         if (comp.test(i)){
-            cout << champ_list[i].name << "   ";
-            for (int x : champ_list[i].traits) traits_activated[x]++;
+            if (!first) cout << ",";
+            cout << champ_list[i].name;
+            first = false;
         }
     }
-    cout << endl;
-    for (int i = 0; i < trait_list.size(); i++){
-        int num = traits_activated[i];
-        auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
-        if (it == trait_list[i].thresholds.begin()){
-            continue;
-        }
-        it--;
-        cout << trait_list[i].name << " - " << *it << endl;
-    }
+    cout << "\n";
 }
 
 void print_chosen_comps(){
-    int order = 1;
-    
     for (int comp_type = REROLL_1_COST; comp_type <= EXODIA_5_COST; comp_type++){
         if (top_comps[comp_type].empty()) continue;
         
-        cout << "\n========================================\n";
-        cout << "    KET QUA CHO COMP TYPE ";
-        if (comp_type == REROLL_1_COST) cout << "REROLL 1 COST";
-        if (comp_type == REROLL_2_COST) cout << "REROLL 2 COST";
-        if (comp_type == REROLL_3_COST) cout << "REROLL 3 COST";
-        if (comp_type == LV8_4_COST) cout << "LEVEL 8 4-COST CARRY";
-        if (comp_type == EXODIA_5_COST) cout << "EXODIA 9-5";
-        cout << "\n========================================\n";
-
+        cout << "COMP_TYPE:" << comp_type << "\n";
         for (const auto& x : top_comps[comp_type]){
-            print_comp(x.comp, order++, x.score);
+            print_comp(x.comp, x.score);
         }
     }
 }
 
-int main(){
+int main(int argc, char* argv[]){
+    // Nhan tham so tu Python/Optuna truyen vao
+    if (argc > 1) {
+        int arg_idx = 1;
+        
+        // Ham lambda ho tro nap mang 1 chieu
+        auto parse_1d = [&](vector<int>& vec) {
+            for (int i = 0; i < vec.size() && arg_idx < argc; ++i) {
+                vec[i] = atoi(argv[arg_idx++]);
+            }
+        };
+        
+        // Ham lambda ho tro nap mang 2 chieu (danh cho champs_score)
+        auto parse_2d = [&](vector<vector<int>>& vec2d) {
+            for (int i = 0; i < vec2d.size(); ++i) {
+                for (int j = 0; j < vec2d[i].size() && arg_idx < argc; ++j) {
+                    vec2d[i][j] = atoi(argv[arg_idx++]);
+                }
+            }
+        };
+
+        // Nap toan bo tham so theo dung thu tu khai bao
+        parse_1d(local_traits_score);
+        parse_1d(global_traits_score);
+        parse_2d(champs_score);
+        parse_1d(max_orphan_allowed);
+        parse_1d(orphan_penalty_weight);
+        parse_1d(diff_penalty_weight);
+        parse_1d(excess_trait_penalty);
+        parse_1d(mix_damage_penalty);
+    }
+
     //input read
     top = 30;
     read_traits_data(17);
@@ -417,7 +433,11 @@ int main(){
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(EXODIA_5_COST);
+    // Chay danh gia toan cuc cho moi loai form bai
+    build_comp(REROLL_3_COST);
+    
     print_chosen_comps();
     
+    // Da xoa lenh system("pause") de AI tu dong chay vong lap tiep theo
+    return 0;
 }
