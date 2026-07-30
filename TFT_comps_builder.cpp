@@ -29,15 +29,15 @@ struct trait{
 };
 
 //SCORE RULES
-const vector<int> local_traits_score = {0, 10, 25, 45, 70, 100, 130, 165, 200, 200, 200};
-const vector<int> global_traits_score = {0, 20, 35, 50, 80, 100, 130, 165, 200, 200, 200};
+const vector<int> local_traits_score = {0, 10, 27, 45, 65, 100, 130, 165, 200, 200, 200};
+const vector<int> global_traits_score = {0, 20, 37, 50, 75, 100, 130, 165, 200, 200, 200};
 //score for champs cost 0 - 1 - 2 - 3 - 4 - 5 costs
 const vector<vector<int>> champs_score = {  {}, // Token for type = 0
                                             {0, 25, 15, 0, -8, -15},    //reroll 1-cost, type = 1
                                             {0, 17, 25, 10, -4, -15},     //reroll 2-cost, type = 2
                                             {0, 0, 17, 25, 5, -5},      //reroll 3-cost, type = 3
                                             {0, 0, 7, 22, 32, 7},     //fast 8 4-cost, type = 4
-                                            {0, -5, 0, 12, 25, 35}};     //exodia 9-5, type = 5
+                                            {0, -5, 0, 12, 25, 32}};     //exodia 9-5, type = 5
 // Config he so phat theo tung loai form bai: {Token, 1-cost, 2-cost, 3-cost, 4-cost, 5-cost}
 const vector<int> max_orphan_allowed =    {0, 2, 2,  1,  2,  2}; 
 const vector<int> orphan_penalty_weight = {0, 3, 3, 10,  6,  6};
