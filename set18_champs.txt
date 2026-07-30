@@ -1,73 +1,73 @@
-1 - Akali - Inferno - Adaptor - Ravager - Carry
-1 - Camille - Coven - Ravager - Null - Carry
-1 - Cinderling - Riftbeast - Hunter - Null - Carry
-1 - Karma - Spellweaver - Blossom - Null - Carry
+1 - Akali - Inferno - Adaptor - Ravager - Carry_AD
+1 - Camille - Coven - Ravager - Null - Carry_AD
+1 - Cinderling - Riftbeast - Hunter - Null - Carry_AD
+1 - Karma - Spellweaver - Blossom - Null - Carry_AP
 1 - Kobuko - Sprykin - Brawler - Null - Tank
 1 - Leona - Solar - Defender - Null - Tank
 1 - Ornn - Elderwood - Defender - Null - Tank
-1 - Pebbles - Riftbeast - Invoker - Null - Tank
+1 - Pebbles - Riftbeast - Invoker - Null - Carry_AP
 1 - Rakan - Fae - Juggernaut - Vanguard - Tank
 1 - Rek'Sai - Eldritch - Brawler - Null - Tank
-1 - Varus - Inferno - Rapidfire - Null - Carry
-1 - Veigar - Eldritch - Sprykin - Spellweaver - Carry
-1 - Xayah - Elderwood - Fae - Rapidfire - Carry
+1 - Varus - Inferno - Rapidfire - Null - Carry_AD
+1 - Veigar - Eldritch - Sprykin - Spellweaver - Carry_AP
+1 - Xayah - Elderwood - Fae - Rapidfire - Carry_AD
 1 - Yorick - Blossom - Juggernaut - Summoner - Tank
 2 - Alistar - Elderwood - Brawler - Null - Tank
-2 - Caitlyn - Coven - Hunter - Null - Carry
+2 - Caitlyn - Coven - Hunter - Null - Carry_AD
 2 - Elise - Coven - Vanguard - Null - Tank
-2 - Gromp - Riftbeast - Adaptor - Null - Tank
-2 - Kayle - Solar - Rapidfire - Null - Carry
-2 - LeBlanc - Elderwood - Spellweaver - Null - Carry
-2 - Murkwolf - Riftbeast - Ravager - Null - Carry
+2 - Gromp - Riftbeast - Adaptor - Null - Carry_AP
+2 - Kayle - Solar - Rapidfire - Null - Carry_AP
+2 - LeBlanc - Elderwood - Spellweaver - Null - Carry_AP
+2 - Murkwolf - Riftbeast - Ravager - Null - Carry_AD
 2 - Scuttlecrab - Riftbeast - Juggernaut - Null - Tank
 2 - Sejuani - Solar - Juggernaut - Null - Tank
 2 - Shen - Inferno - Defender - Null - Tank
-2 - Teemo - Sprykin - Invoker - Null - Carry
-2 - Warwick - Eldritch - Ravager - Null - Carry
-2 - Yunara - Blossom - Executioner - Null - Carry
-3 - Azir - Eldritch - Executioner - Summoner - Carry
-3 - Cassiopeia - Coven - Spellweaver - Null - Carry
-3 - Diana - Lunar - Ravager - Vanguard - Tank
+2 - Teemo - Sprykin - Invoker - Null - Carry_AP
+2 - Warwick - Eldritch - Ravager - Null - Carry_AD
+2 - Yunara - Blossom - Executioner - Null - Carry_AD
+3 - Azir - Eldritch - Executioner - Summoner - Carry_AP
+3 - Cassiopeia - Coven - Spellweaver - Null - Carry_AP
+3 - Diana - Lunar - Ravager - Vanguard - Carry_AP
 3 - Fiddlesticks - Flora Fatalis - Defender - Spellweaver - Tank
 3 - Hecarim - Elderwood - Vanguard - Null - Tank
-3 - Kha'Zix - Rival - Null - Null - Carry
-3 - Kog'Maw - Caustic - Invoker - Adaptor - Carry
+3 - Kha'Zix - Rival - Null - Null - Carry_AP
+3 - Kog'Maw - Caustic - Invoker - Adaptor - Carry_AD
 3 - Krug - Riftbeast - Brawler - Null - Tank
-3 - Master Yi - Blossom - Adaptor - Null - Carry
+3 - Master Yi - Blossom - Adaptor - Null - Carry_AD
 3 - Rammus - Sprykin - Defender - Null - Tank
-3 - Raptor - Riftbeast - Summoner - Rapidfire - Carry
-3 - Rengar - Rival - Null - Null - Carry
-3 - Tristana - Fae - Sprykin - Hunter - Carry
-3 - Vi - Primal - Juggernaut - Null - Tank
-4 - Ahri - Blossom - Spellweaver - Null - Carry
+3 - Raptor - Riftbeast - Summoner - Rapidfire - Carry_AD
+3 - Rengar - Rival - Null - Null - Carry_AD
+3 - Tristana - Fae - Sprykin - Hunter - Carry_AD
+3 - Vi - Primal - Juggernaut - Null - Carry_AD
+4 - Ahri - Blossom - Spellweaver - Null - Carry_AP
 4 - Amumu - Inferno - Juggernaut - Null - Tank
 4 - Ancient Sentinel - Riftbeast - Vanguard - Invoker - Tank
-4 - Aphelios - Lunar - Rapidfire - Null - Carry
-4 - Brambleback - Riftbeast - Ravager - Null - Tank
-4 - Ezreal - Elderwood - Executioner - Null - Carry
+4 - Aphelios - Lunar - Rapidfire - Null - Carry_AD
+4 - Brambleback - Riftbeast - Ravager - Null - Carry_AD
+4 - Ezreal - Elderwood - Executioner - Null - Carry_AD
 4 - Lillia - Fae - Defender - Null - Tank
 4 - Malphite - Eldritch - Monolith - Null - Tank
-4 - Morgana - Coven - Invoker - Null - Carry
-4 - Nidalee - Primal - Adaptor - Null - Carry
+4 - Morgana - Coven - Invoker - Null - Carry_AP
+4 - Nidalee - Primal - Adaptor - Null - Carry_AD
 4 - Sett - Blossom - Brawler - Null - Tank
-4 - Sivir - Primal - Hunter - Null - Carry
-4 - Soraka - Flora Fatalis - Executioner - Null - Carry
-4 - Zyra - Thornmaiden - Summoner - Null - Carry
-5 - Alune - Attuned - Lunar - Spellweaver - Carry
-5 - Ashe - Blossom - Hunter - Null - Carry
-5 - Draven - Bounty Seeker - Null - Null - Carry
-5 - Gnar - Elderwood - Sprykin - Brawler - Tank
-5 - Ivern - Greenfather - Null - Null - Tank
-5 - Kennen - Inferno - Executioner - Null - Carry
-5 - Lux_Blossom - Avatar - Blossom - Null - Carry
-5 - Lux_Coven - Avatar - Coven - Null - Carry
-5 - Lux_Elderwood - Avatar - Elderwood - Null - Carry
-5 - Lux_Eldritch - Avatar - Eldritch - Null - Carry
-5 - Lux_Fae - Avatar - Fae - Null - Carry
-5 - Lux_Inferno - Avatar - Inferno - Null - Carry
-5 - Lux_Lunar - Avatar - Lunar - Null - Carry
-5 - Lux_Primal - Avatar - Primal - Null - Carry
-5 - Lux_Solar - Avatar - Solar - Null - Carry
+4 - Sivir - Primal - Hunter - Null - Carry_AD
+4 - Soraka - Flora Fatalis - Executioner - Null - Carry_AP
+4 - Zyra - Thornmaiden - Summoner - Null - Carry_AP
+5 - Alune - Attuned - Lunar - Spellweaver - Carry_AP
+5 - Ashe - Blossom - Hunter - Null - Carry_AD
+5 - Draven - Bounty Seeker - Null - Null - Carry_AD
+5 - Gnar - Elderwood - Sprykin - Brawler - Carry_AD
+5 - Ivern - Greenfather - Null - Null - Carry_AP
+5 - Kennen - Inferno - Executioner - Null - Carry_AP
+5 - Lux_Blossom - Avatar - Blossom - Null - Carry_AP
+5 - Lux_Coven - Avatar - Coven - Null - Carry_AP
+5 - Lux_Elderwood - Avatar - Elderwood - Null - Carry_AP
+5 - Lux_Eldritch - Avatar - Eldritch - Null - Carry_AP
+5 - Lux_Fae - Avatar - Fae - Null - Carry_AP
+5 - Lux_Inferno - Avatar - Inferno - Null - Carry_AP
+5 - Lux_Lunar - Avatar - Lunar - Null - Carry_AP
+5 - Lux_Primal - Avatar - Primal - Null - Carry_AP
+5 - Lux_Solar - Avatar - Solar - Null - Carry_AP
 5 - Maokai - Old Growth - Juggernaut - Null - Tank
 5 - Taric - Emerald Aspect - Vanguard - Null - Tank
-5 - The Elder Dragon - Riftbeast - Apex Predator - Null - Carry
+5 - The Elder Dragon - Riftbeast - Apex Predator - Null - Carry_AD
