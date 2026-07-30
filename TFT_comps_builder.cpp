@@ -113,6 +113,14 @@ void read_champs_data(int set){
         tmp.role = data[5];
         if (tmp.name.find("_") != string::npos) tmp.base_name = tmp.name.substr(0, tmp.name.find("_"));
         else tmp.base_name = tmp.name;
+
+        if (tmp.name == "The Elder Dragon") {
+            tmp.size = 2; // Cập nhật chiếm 2 slot
+            if (trait_ids.count("Riftbeast")) {
+                tmp.traits.push_back(trait_ids["Riftbeast"]); // Nhét thêm 1 mốc Riftbeast nữa
+            }
+        }
+
         champ_list.push_back(tmp);
     }
     return;
@@ -128,8 +136,12 @@ void build_graph() {
             bool check = false;
             
             for (const auto& trait_i : champ_list[i].traits) {
+                // Kiem tra he doc quyen bang kich thuoc thresholds
+                bool is_unique_i = (trait_list[trait_i].thresholds.size() == 1 && trait_list[trait_i].thresholds[0] == 1);
+                
                 for (const auto& trait_j : champ_list[j].traits) {
-                    if (trait_i == trait_j) {
+                    // Chi tao lien ket neu trung he va he do KHONG phai doc quyen
+                    if (trait_i == trait_j && !is_unique_i) {
                         check = true;
                         break;
                     }
@@ -195,10 +207,16 @@ int calculate_score(const bitset<128>& comp, int comp_type, int diff){
 
     for (int i = 0; i < number_of_champs; i++){
         if (comp.test(i)){
-            score += champs_score[comp_type][champ_list[i].cost];
-            for (int x : champ_list[i].traits) trait_activated[x]++;
+            score += champs_score[comp_type][champ_list[i].cost] * champ_list[i].size;
             
-            // Dem so luong AD/AP. Role "Carry" (nhu Riven) se bi bo qua
+            for (int x : champ_list[i].traits) {
+                trait_activated[x]++;
+                // Neu la Lux, he con lai (khac Avatar) se duoc tinh 2 lan
+                if (champ_list[i].base_name == "Lux" && trait_list[x].name != "Avatar") {
+                    trait_activated[x]++; 
+                }
+            }
+            
             if (champ_list[i].role == "Carry_AD") nums_carry_AD++;
             else if (champ_list[i].role == "Carry_AP") nums_carry_AP++;
         }
@@ -251,19 +269,19 @@ bool is_valid_tank(int carry_cost, int tank_cost){
     return false;
 }
 
-void backtrack(bitset<128> &current_comp, int comp_type, int level, const vector<int>& potential_pool, int start_index, int diff, int main_carry, int main_tank){
+void backtrack(bitset<128> &current_comp, int comp_type, int level, const vector<int>& potential_pool, int start_index, int diff, int main_carry, int main_tank, int current_size){
     static long long node_counter = 0; // Chuyen sang long long de chong tran so neu vuot 2 ty
     node_counter++;
     if (node_counter % 1000000 == 0) {
         cout << "Da duyet qua " << node_counter << " to hop..." << endl;
     }
 
-    // Chan lech diff cong thu qua nang
-    if (abs(diff) - (level - (int)current_comp.count()) > (level / 3)) return;
-    if (current_comp.count() > level) return;
+    // Chan lech diff cong thu qua nang (Thay count() bằng current_size)
+    if (abs(diff) - (level - current_size) > (level / 3)) return;
+    if (current_size > level) return;
     
     // Du form thi tinh diem
-    if (current_comp.count() == level){
+    if (current_size == level){
         int score = calculate_score(current_comp, comp_type, diff);
         try_push_comp(current_comp, score, comp_type, level);
         return;
@@ -282,10 +300,22 @@ void backtrack(bitset<128> &current_comp, int comp_type, int level, const vector
             if (champ_list[next_champ].cost == champ_list[main_tank].cost && next_champ < main_tank) continue;
         }
 
+        // THÊM ĐOẠN NÀY: Chặn trùng base_name để cản nhiều Lux hoặc tướng trùng
+        bool has_same_base = false;
+        for (int k = 0; k < number_of_champs; k++) {
+            if (current_comp.test(k) && champ_list[k].base_name == champ_list[next_champ].base_name) {
+                has_same_base = true;
+                break;
+            }
+        }
+        if (has_same_base) continue;
+        // KẾT THÚC THÊM
+
         current_comp.set(next_champ);
         int new_diff = (champ_list[next_champ].role == "Tank") ? diff + 1 : diff - 1;
         
-        backtrack(current_comp, comp_type, level, potential_pool, i + 1, new_diff, main_carry, main_tank);
+        // Sửa lời gọi hàm: truyền thêm current_size cộng với size của tướng chuẩn bị bốc
+        backtrack(current_comp, comp_type, level, potential_pool, i + 1, new_diff, main_carry, main_tank, current_size + champ_list[next_champ].size);
 
         current_comp.reset(next_champ);
     }
@@ -347,12 +377,24 @@ void build_comp(int comp_type){
 
                     if (champ_list[i].cost >= comp_type + 3) continue;
 
+                    int real_traits = 0;
                     int shared_traits = 0;
+                    
                     for (int trait_id : champ_list[i].traits){
-                        if (active_traits[trait_id]) shared_traits++;
+                        // Dung logic kiem tra he doc quyen
+                        bool is_unique = (trait_list[trait_id].thresholds.size() == 1 && trait_list[trait_id].thresholds[0] == 1);
+                        
+                        if (!is_unique) {
+                            real_traits++;
+                            if (active_traits[trait_id]) shared_traits++;
+                        }
                     }
                     
-                    if (shared_traits >= 2 || champ_list[i].traits.size() == 1) {
+                    // Cho phep vao pool neu: 
+                    // - Co >= 2 he chung
+                    // - HOAC chi co 1 he thuc su va he do da co tren ban (Dung cho Lux, Taric...)
+                    // - HOAC ban than tuong do chi co 1 he duy nhat tu dau
+                    if (shared_traits >= 2 || (real_traits == 1 && shared_traits == 1) || champ_list[i].traits.size() == 1) {
                         potential_pool.push_back(i);
                         in_pool.set(i);
                     }
@@ -360,7 +402,11 @@ void build_comp(int comp_type){
             }
 
             // Truyen gio tinh vao de quy
-            backtrack(current_comp, comp_type, level, potential_pool, 0, 0, main_carry, main_tank);
+            // Truyen gio tinh vao de quy
+            if (champ_list[main_carry].base_name == champ_list[main_tank].base_name) continue;
+            int initial_size = champ_list[main_carry].size + champ_list[main_tank].size;
+            
+            backtrack(current_comp, comp_type, level, potential_pool, 0, 0, main_carry, main_tank, initial_size);
         }
     }
 }
@@ -372,7 +418,13 @@ void print_comp(const bitset<128>& comp, int order, int score){
     for (int i = 0; i < number_of_champs; i++){
         if (comp.test(i)){
             cout << champ_list[i].name << "   ";
-            for (int x : champ_list[i].traits) traits_activated[x]++;
+            
+            for (int x : champ_list[i].traits) {
+                traits_activated[x]++;
+                if (champ_list[i].base_name == "Lux" && trait_list[x].name != "Avatar") {
+                    traits_activated[x]++;
+                }
+            }
         }
     }
     cout << endl;
@@ -411,13 +463,17 @@ void print_chosen_comps(){
 int main(){
     //input read
     top = 30;
-    read_traits_data(17);
+    read_traits_data(18);
     
-    read_champs_data(17);
+    read_champs_data(18);
     number_of_champs = champ_list.size();
     build_graph();
 
-    build_comp(EXODIA_5_COST);
+    for (int i = REROLL_1_COST; i <= EXODIA_5_COST; i++){
+        build_comp(i);
+    }
     print_chosen_comps();
+
+    system("pause");
     
 }
