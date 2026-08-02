@@ -5,7 +5,7 @@ Blossom - Local - 3 - 5 - 7 - 9 - 11
 Bounty Seeker - Local - 1
 Caustic - Global - 1
 Coven - Local - 3 - 4 - 5 - 7
-Eclipse - Local - 1
+Eclipse - Global - 1
 Elderwood - Global - 3 - 5 - 7 - 9 - 11
 Eldritch - Global - 2 - 4 - 6
 Emerald Aspect - Local - 1

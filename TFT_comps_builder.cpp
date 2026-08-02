@@ -222,6 +222,13 @@ int calculate_score(const bitset<128>& comp, int comp_type, int diff){
         }
     }
 
+    // XỬ LÝ CƠ CHẾ ẨN: 3 LUNAR + 3 SOLAR = 1 Eclipse
+    if (trait_ids.count("Lunar") && trait_ids.count("Solar") && trait_ids.count("Eclipse")) {
+        if (trait_activated[trait_ids.at("Lunar")] >= 3 && trait_activated[trait_ids.at("Solar")] >= 3) {
+            trait_activated[trait_ids.at("Eclipse")]++;
+        }
+    }
+
     int total_orphans = 0;
     for (int i = 0; i < trait_list.size(); i++){
         if (trait_activated[i] > 0){
@@ -428,6 +435,14 @@ void print_comp(const bitset<128>& comp, int order, int score){
         }
     }
     cout << endl;
+
+    //XỬ LÝ 3LUNAR + 3SOLAR = 1 Eclipse
+    if (trait_ids.count("Lunar") && trait_ids.count("Solar") && trait_ids.count("Eclipse")) {
+        if (traits_activated[trait_ids.at("Lunar")] >= 3 && traits_activated[trait_ids.at("Solar")] >= 3) {
+            traits_activated[trait_ids.at("Eclipse")]++;
+        }
+    }
+
     for (int i = 0; i < trait_list.size(); i++){
         int num = traits_activated[i];
         auto it = upper_bound(trait_list[i].thresholds.begin(), trait_list[i].thresholds.end(), num);
